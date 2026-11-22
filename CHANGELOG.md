@@ -4,6 +4,38 @@ One dated section per commit, newest first. Changes belonging to the same commit
 
 The older per-file entries below were consolidated by their actual commits. Their detailed evidence and historical limitations are retained. Git history remains the source of the exact diff.
 
+<a id="unified-surfaces-and-navigation"></a>
+
+## 2026-11-22 — Unify surfaces, navigation rails and workspace states
+
+The workspace now uses one visual language across Notes, Home/library, Code Lab, Flashcards, Settings and portalled menus. The Notes sidebar, Home and note header were already the most polished screens and serve as the baseline. Full discrepancy matrix: [UI_CONSISTENCY.md](docs/engineering/UI_CONSISTENCY.md#unified-surfaces-and-navigation--2026-11-22).
+
+### Surfaces and theme
+
+**Before:** Lemma colour tokens lived on `.lemma-app` while shadcn tokens lived on `html`. Portalled dialogs, dropdowns and selects are rendered outside `.lemma-app`, so in dark mode Settings and every menu were pure black over the #242424 app. Hover fills were darker than the surface beneath them, and portals inherited a legacy blue accent and 10px radius. Settings dimmed the page with a 35% scrim and other dialogs with 80% black. The Appearance theme previews used live tokens, so in dark mode “Light” looked dark and “Dark” looked light.
+
+**After:** a final, screen-only “Unified surfaces” block defines one palette on `:root`, `.lemma-app`, Settings, organizer menus and auth, and aliases the shadcn tokens to it. Menus and popovers sit on the soft surface (#2b2b2b in dark mode) with a line border, and every modal uses `--overlay`. Theme previews show the theme they select (System shows a split). Monaco's surfaces now follow paper/soft/line instead of navy, with syntax colours unchanged. A tiny inline script in the root document applies the stored theme before first paint, so dark-mode users no longer see light chrome flash while the client-only workspace mounts. It reads the same `lemma:theme`/`lemma:dark` keys and writes nothing.
+
+### Navigation and actions
+
+- Code Lab, Flashcards and file-view sidebars now match Notes: 12px sentence-case section headers (“Files”, “Datasets”, “Decks”) with 24px actions, 32px/13px rows (compact density keeps 28px), 10px gutters and the same footer. Notes folder rows also match note rows. Every sidebar honours **Settings → General → Sidebar width**. File views gain the Settings/theme footer.
+- The workspace header's sidebar button is now the single toggle. Duplicate in-sidebar collapse buttons and the floating “open sidebar” button are hidden in the workspace; that floating button overlapped the Home greeting on mobile. The standalone/shared editor keeps its own toggles.
+- Theme toggles use action wording everywhere (“Dark theme” / “Light theme”, with Sun/Moon icons and “Switch to … theme” labels) instead of “Dark appearance” in Notes.
+- The note **⋯** menu is grouped and has icons: Rename and **Add to / Remove from favorites**; Export, Version history, Share and Stop sharing; Writing settings. “Toggle note sidebar” was removed because it duplicated the header toggle. Focus mode and Share appear in the menu only at the widths where their header buttons are hidden (≤680px and ≤360px).
+- The save indicator stays visible as a status dot when its label hides (≤1100px), with a tooltip. Previously, save feedback disappeared at medium widths.
+- Code Lab/Flashcards headers read eyebrow → editable title → storage note; the note previously sat above the title. The Code Lab title is labelled “File name” or “Dataset name”. On mobile, Run/Study becomes a full-width row instead of wrapping alone. The Run shortcut chip inherits the button colour; it was muted text on the inverted button, at roughly 2:1 contrast.
+- Home quick actions are a compact outline row rather than four stretched cells in a panel. Home cards use the shared soft token, and “Spaces” is renamed “Folders” to match the sidebar.
+- All notes, folder, favorites and search views use Home's centred 1120px width and gutters instead of a left-aligned 960px column. Library rows show the same compact edit times as Home (“Edited 3 h ago”, “Edited 19 Nov”; the year only when it differs) via the shared `src/lib/relativeTime.ts`.
+- Loading, unavailable and connection states use a shared centred `.app-status` treatment, with a spinner that is disabled under reduced motion, instead of unstyled text in the top-left corner. The connection error is a floating banner above the sign-in screen.
+
+### Compatibility, verification and rollback
+
+No routes, persisted note/page/history/share formats, preferences shape, storage keys, database/auth policies or dependencies changed. Printable geometry is untouched: all new CSS is inside `@media screen`. At the same viewport the measured document sheet and text widths matched `master` exactly (732px / 580.8px). The device `workspace:v1` layout and `lemma:preferences` are only read. The `NoteHeader` `onSidebar` prop was removed (its only caller was Editor), and `favorite` was added.
+
+Verification: `npm run typecheck` passed. `npm run test -- --reporter=dot` passed **107 tests / 27 files**, including new `relativeTime` tests. `npm run check:unused` passed (122 modules / 34 entrypoints). `npm run format:check` passed, as did a production build with placeholder public Supabase values. ESLint for the touched legacy modules (Editor, Workspace, CodeLab, Flashcards) is unchanged from `master` at 15 errors / 1 warning; the other touched files lint clean. Browser checks used the local workspace harness, with an in-memory Supabase stub, a signed-in synthetic user and synthetic notes, in light and dark at 1440×900, 375×812 and 320×700. They covered Home, All notes, search results, the note editor, the mode and overflow menus, Settings General/Appearance, Code Lab (including a rendered Monaco editor) and Flashcards. At 320px there was no horizontal overflow and header controls did not overlap the space switcher. Not verified: live auth/cloud save/share/history, physical touch devices, screen readers, OS-level reduced-motion emulation, print/PDF output and deployment.
+
+Roll back with a normal revert commit; no data migration is needed.
+
 <a id="equation-focus-and-study-responses"></a>
 
 ## 2026-10-30 — Focus new equations and write flashcard responses

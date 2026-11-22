@@ -12155,3 +12155,421 @@ html body .study-workspace .workspace-sidebar.has-preferences > .space-rail {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* =====================================================================
+   Unified surfaces (2026-11-22). One screen palette shared by the app,
+   portalled dialogs/menus/popovers and the auth screen. Earlier layers
+   defined Lemma tokens on .lemma-app and shadcn tokens on html, so
+   portals rendered on pure black (dark) or with the legacy blue accent,
+   and shadcn hover fills were darker than the surface beneath them.
+   Screen-only: print/PDF export keep their explicit light geometry.
+   ===================================================================== */
+@media screen {
+  html:root,
+  html
+    body
+    :is(.lemma-app, .preferences-dialog, .organizer-menu, .auth-screen):not(.pdf-export-host) {
+    --desk: #f0f0ee;
+    --paper: #fff;
+    --surface: #fff;
+    --soft: #f7f7f5;
+    --hover: #f0f0ee;
+    --active: #e8e8e6;
+    --ink: #37352f;
+    --ink-strong: #242321;
+    --muted: #6f6e6a;
+    --faint: #9b9a96;
+    --line: #e6e6e3;
+    --line-strong: #d4d4d1;
+    --accent: #242321;
+    --accent-dark: #000;
+    --accent-soft: #f0f0ee;
+    --sidebar-bg: #fff;
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-lg: 8px;
+    --shadow-pop: 0 0 0 1px var(--line), 0 8px 24px rgb(15 15 15 / 0.08);
+    /* shadcn aliases resolve to the same palette. */
+    --background: var(--paper);
+    --foreground: var(--ink-strong);
+    --card: var(--paper);
+    --card-foreground: var(--ink);
+    --popover: var(--paper);
+    --popover-foreground: var(--ink);
+    --primary: var(--ink-strong);
+    --primary-foreground: var(--paper);
+    --secondary: var(--soft);
+    --secondary-foreground: var(--ink);
+    --muted-foreground: var(--muted);
+    --accent-foreground: var(--ink-strong);
+    --border: var(--line);
+    --input: var(--line-strong);
+    --ring: var(--ink-strong);
+    --control-accent: var(--hover);
+    --control-muted: var(--soft);
+    --overlay: rgb(15 15 15 / 0.32);
+    --surface-raised: var(--soft);
+  }
+  html.dark:root,
+  html.dark
+    body
+    :is(.lemma-app, .preferences-dialog, .organizer-menu, .auth-screen):not(.pdf-export-host) {
+    --desk: #161616;
+    --paper: #242424;
+    --surface: #242424;
+    --soft: #2b2b2b;
+    --hover: #323232;
+    --active: #3a3a3a;
+    --ink: #e6e6e4;
+    --ink-strong: #f3f3f2;
+    --muted: #b0afaa;
+    --faint: #85847f;
+    --line: #383838;
+    --line-strong: #4a4a4a;
+    --accent: #f3f3f2;
+    --accent-dark: #fff;
+    --accent-soft: #323232;
+    --sidebar-bg: #242424;
+    --shadow-pop: 0 0 0 1px var(--line), 0 12px 32px rgb(0 0 0 / 0.45);
+    --popover: var(--soft);
+    --card: var(--soft);
+    --primary-foreground: #1a1a1a;
+    --overlay: rgb(0 0 0 / 0.6);
+  }
+  html body {
+    background: var(--paper);
+    color: var(--ink);
+  }
+}
+
+/* Unified navigation rails. The Notes sidebar is the reference: 10px gutters,
+   32px rows (28px compact), 13px/500 labels and 12px sentence-case section
+   headers. Code Lab, Flashcards and file sidebars previously used 36px/14px
+   rows, 11px uppercase headers, 12px gutters and a fixed 232px width. */
+@media screen {
+  html body .study-workspace .workspace-sidebar > .space-rail {
+    width: var(--sidebar-width, 244px);
+    padding: 14px 10px;
+  }
+  html body .study-workspace .workspace-sidebar.has-preferences > .sidebar {
+    order: 1;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  html body .study-workspace .workspace-sidebar.has-preferences {
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-width, 244px);
+  }
+  html body .study-workspace .workspace-sidebar.has-preferences[hidden] {
+    display: none;
+  }
+  html body .study-workspace .workspace-sidebar.has-preferences > :is(.sidebar, .space-rail) {
+    width: auto;
+    max-width: none;
+  }
+  html body .lemma-app .workspace-sidebar :is(.notes-label, .space-rail-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    height: var(--control-height-sm);
+    min-height: var(--control-height-sm);
+    margin: var(--space-2) 0 var(--space-1);
+    padding: 0 var(--space-1) 0 var(--space-2);
+    color: var(--muted);
+    font: 500 12px/18px var(--font-ui);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  html body .lemma-app .workspace-sidebar .space-rail > .space-rail-head:first-child {
+    margin-top: 0;
+  }
+  html body .lemma-app .workspace-sidebar :is(.notes-label, .space-rail-head) button {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0 !important;
+    border-radius: var(--r-sm);
+    color: var(--muted);
+  }
+  html body .lemma-app .workspace-sidebar :is(.notes-label, .space-rail-head) button:hover {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
+  html body .lemma-app .workspace-sidebar .rail-head-tools {
+    display: inline-flex;
+    gap: 2px;
+  }
+  html
+    body
+    .lemma-app
+    .workspace-sidebar
+    :is(.rail-item, .folder-link, .folder-tree-row, .workspace-sidebar-preferences > button) {
+    height: var(--control-height);
+    min-height: var(--control-height);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  html body .lemma-app .workspace-sidebar .space-rail .rail-item {
+    height: var(--control-height);
+    min-height: var(--control-height);
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+    border-radius: var(--r-md);
+  }
+  html
+    body
+    .lemma-app
+    .sidebar.density-compact
+    :is(.side-link, .tree-note, .folder-link, .folder-tree-row) {
+    height: var(--control-height-sm);
+    min-height: var(--control-height-sm);
+  }
+  html body .study-workspace .workspace-sidebar-preferences {
+    padding: var(--space-3) 10px 14px;
+    gap: 0;
+  }
+  html body .study-workspace .workspace-sidebar-preferences > button {
+    padding: 0 var(--space-2);
+    gap: var(--space-2);
+    border-radius: var(--r-md);
+    color: var(--muted);
+  }
+  html body .study-workspace .workspace-sidebar-preferences > button svg {
+    width: 15px;
+    height: 15px;
+  }
+  html body .study-workspace .workspace-sidebar-preferences > button:hover {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
+  html body .lemma-app .sidebar-bottom .settings-item {
+    font-size: 13px;
+    font-weight: 500;
+    gap: var(--space-2);
+  }
+}
+
+/* Loading, unavailable and connection states share one quiet, centred treatment
+   instead of unstyled text in the top-left corner. */
+.app-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: min(100%, 100dvh);
+  height: 100%;
+  margin: 0;
+  padding: var(--space-6);
+  background: var(--paper);
+  color: var(--muted);
+  font: 400 13px/1.5 var(--font-ui);
+  text-align: center;
+}
+body > div > .app-status,
+#root > .app-status {
+  min-height: 100dvh;
+}
+.app-status[role="status"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--muted);
+  border-radius: 50%;
+  animation: app-status-spin 0.8s linear infinite;
+}
+.app-status.is-error {
+  color: var(--status-error, var(--ink));
+}
+.app-status-banner {
+  position: fixed;
+  top: var(--space-4);
+  left: 50%;
+  z-index: 200;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  font: 500 13px/1.4 var(--font-ui);
+}
+@keyframes app-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-status[role="status"]::before {
+    animation: none;
+  }
+}
+
+/* Shortcut chips inside primary buttons inherit the button's foreground so they stay
+   legible in both themes (muted text on the inverted primary surface was ~2:1). */
+@media screen {
+  html body .lemma-app [data-variant="default"] kbd,
+  html body .lemma-app .primary-btn kbd {
+    color: inherit;
+    opacity: 0.72;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    border: 0;
+  }
+}
+
+/* Space headers read eyebrow → editable title → storage note, matching the Home and
+   library hierarchy; the note previously sat above the eyebrow. */
+@media screen {
+  html body .lemma-app .space-header .device-storage-note {
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 12px !important;
+    line-height: 1.45;
+  }
+}
+
+/* Home quick actions are a compact action row rather than four stretched cells in a
+   panel; they repeat sidebar commands, so they should not compete with Continue writing. */
+@media screen {
+  html body .lemma-app .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  html body .lemma-app .home-actions .home-action {
+    flex: none;
+    width: auto;
+    height: var(--control-height);
+    padding: 0 var(--space-3);
+    gap: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  html body .lemma-app .home-actions .home-action:hover {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
+  html body .lemma-app .home-actions .home-action kbd {
+    margin-left: var(--space-1);
+    color: var(--muted);
+    font-size: 11px;
+  }
+  @media (max-width: 680px) {
+    html
+      body
+      .lemma-app
+      .space-header
+      .space-actions
+      > :is(.primary-btn, [data-variant="default"]) {
+      flex: 1 0 100%;
+      order: 10;
+    }
+  }
+}
+
+/* Note actions: save feedback stays visible as a status dot when its label is hidden,
+   and overflow duplicates of Focus/Share only appear once their header buttons hide. */
+@media screen {
+  @media (max-width: 1100px) {
+    html body .study-workspace .workspace-note-actions .workspace-note-save {
+      display: inline-flex !important;
+      width: 20px;
+      min-width: 0;
+      flex: none;
+      justify-content: center;
+      padding: 0;
+      font-size: 0;
+    }
+  }
+  html body .workspace-note-menu .workspace-menu-compact-focus,
+  html body .workspace-note-menu .workspace-menu-compact-share {
+    display: none;
+  }
+  @media (max-width: 680px) {
+    html body .workspace-note-menu .workspace-menu-compact-focus {
+      display: flex;
+    }
+  }
+  @media (max-width: 360px) {
+    html body .workspace-note-menu .workspace-menu-compact-share {
+      display: flex;
+    }
+  }
+}
+
+/* Every modal uses one scrim. Settings used a 35% wash while other dialogs used 80% black. */
+@media screen {
+  html body .preferences-overlay {
+    background: var(--overlay);
+  }
+  /* Theme previews show the theme they select, independent of the current theme. */
+  html body .preferences-dialog .theme-choice .theme-sample {
+    border-color: #d4d4d1;
+    background: #fff;
+  }
+  html body .preferences-dialog .theme-choice .theme-sample i {
+    background: #e6e6e3;
+  }
+  html body .preferences-dialog .theme-choice.theme-dark .theme-sample {
+    border-color: #4a4a4a;
+    background: #242424;
+  }
+  html body .preferences-dialog .theme-choice.theme-dark .theme-sample i {
+    background: #3a3a3a;
+  }
+  html body .preferences-dialog .theme-choice.theme-system .theme-sample {
+    background: linear-gradient(90deg, #fff 50%, #242424 50%);
+  }
+  html body .preferences-dialog .theme-choice.theme-system .theme-sample i:nth-child(1) {
+    background: #e6e6e3;
+  }
+  html body .preferences-dialog .theme-choice.theme-system .theme-sample i:nth-child(2) {
+    background: linear-gradient(90deg, #e6e6e3 50%, #3a3a3a 50%);
+  }
+  html body .preferences-dialog .theme-choice.theme-system .theme-sample i:nth-child(3) {
+    background: #3a3a3a;
+  }
+}
+
+/* Library views share Home's centred content width and gutters; they were left-aligned
+   at 960px while Home was centred at 1120px. Home cards use the shared soft surface. */
+@media screen {
+  html body .lemma-app .library-workspace :is(.library-header, .library-content) {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  html body .lemma-app .library-workspace .library-header {
+    padding-top: 48px;
+  }
+  html body .lemma-app .home {
+    --home-surface: var(--soft);
+  }
+  @media (max-width: 650px) {
+    html body .lemma-app .library-workspace :is(.library-header, .library-content) {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+  }
+}

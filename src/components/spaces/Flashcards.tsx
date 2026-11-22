@@ -277,9 +277,6 @@ export default function Flashcards({
             {deckError || cardError}
           </p>
         )}
-        <p className="space-hint device-storage-note">
-          Saved on this device · Use $LaTeX$ for mathematics. Export a deck to keep a backup.
-        </p>
         <header className="space-header">
           <div className="min-w-0">
             <span className="panel-eyebrow">Flashcards</span>
@@ -293,6 +290,9 @@ export default function Flashcards({
                 )
               }
             />
+            <p className="space-hint device-storage-note">
+              Saved on this device · Use $LaTeX$ for mathematics. Export a deck to keep a backup.
+            </p>
           </div>
           <div className="space-actions">
             <WorkspaceShortcuts space="cards" />

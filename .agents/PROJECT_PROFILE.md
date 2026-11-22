@@ -37,17 +37,19 @@ Other existing tools: Radix UI primitives, Lucide, CVA/clsx/tailwind-merge, Reac
 
 ## Design system and accessibility
 
-Canonical source is the effective cascade in `src/styles.css`, especially the “LEMMA v2” layer and later overrides. It is plain editor CSS alongside Tailwind/shared `src/components/ui` primitives. No Figma reference or formal spacing/type/motion scale was found. Do not assume the initial sage palette is current.
+Canonical source is the effective cascade in `src/styles.css`. Since 2026-11-22 the final screen-only “Unified surfaces” block is the single palette: it applies to `:root`, `.lemma-app`, Settings, organizer menus and auth, and shadcn tokens (`--background`, `--popover`, `--border`, `--control-accent` …) alias the Lemma tokens. Add new colours there, not on individual components. “Unified navigation rails” defines sidebar rows/headers for Notes, Code Lab, Flashcards and file views. See `docs/engineering/UI_CONSISTENCY.md`. Earlier layers remain for print/legacy selectors. It is plain editor CSS alongside Tailwind/shared `src/components/ui` primitives. No Figma reference or formal spacing/type/motion scale was found. Do not assume the initial sage palette is current.
 
-| Token                              | Light                       | Dark                        |
-| ---------------------------------- | --------------------------- | --------------------------- |
-| paper / surface                    | #ffffff / #ffffff           | #000 / #000                 |
-| soft / hover / active              | #f7f7f5 / #efefed / #e8e8e6 | #0f0f0f / #1a1a1a / #222    |
-| ink / ink-strong / muted           | #37352f / #191919 / #787774 | #e6e6e4 / #fff / #8f8f8c    |
-| line / line-strong                 | #ebebea / #dcdcda           | #1c1c1c / #2a2a2a           |
-| accent / accent-dark / accent-soft | #2383e2 / #1a6fc4 / #e7f1fb | #529cca / #7bb6dd / #0d2333 |
+| Token                             | Light                       | Dark                        |
+| --------------------------------- | --------------------------- | --------------------------- |
+| desk (editor backdrop)            | #f0f0ee                     | #161616                     |
+| paper / surface                   | #ffffff / #ffffff           | #242424 / #242424           |
+| soft (cards, popovers in dark)    | #f7f7f5                     | #2b2b2b                     |
+| hover / active                    | #f0f0ee / #e8e8e6           | #323232 / #3a3a3a           |
+| ink / ink-strong / muted          | #37352f / #242321 / #6f6e6a | #e6e6e4 / #f3f3f2 / #b0afaa |
+| line / line-strong                | #e6e6e3 / #d4d4d1           | #383838 / #4a4a4a           |
+| accent (monochrome) / accent-soft | #242321 / #f0f0ee           | #f3f3f2 / #323232           |
 
-Use `--r-sm: 4px`, `--r-md: 6px`, `--r-lg: 10px`, `--shadow-pop` and surface-specific variables. UI/document default native system sans; JetBrains Mono remains available via Google Fonts, while Monaco uses native monospace; document default 16px / 1.65 from Preferences. Explicit Serif/Mono choices remain available. Default sidebar width 244px, comfortable density, document margin 20mm. Values are existing defaults, not a complete design scale.
+Use `--r-sm: 4px`, `--r-md: 6px`, `--r-lg: 8px`, `--overlay` for every modal scrim, `--shadow-pop` and surface-specific variables. The root document applies the stored theme before first paint. UI/document default native system sans; JetBrains Mono remains available via Google Fonts, while Monaco uses native monospace; document default 16px / 1.65 from Preferences. Explicit Serif/Mono choices remain available. Default sidebar width 244px, comfortable density, document margin 20mm. Values are existing defaults, not a complete design scale.
 
 Shared patterns: Button and Radix dialogs; NoteIcon across metadata/navigation; OrganizerItem, DocHeader, BlockMenu and compact Outline. Graph controls portal into the workspace side-panel host; equations use anchored themed popovers. Do not reserve extra printable columns or place editing controls inside the canvas.
 

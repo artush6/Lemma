@@ -102,6 +102,8 @@ import {
   Type,
   Home,
   Contrast,
+  Sun,
+  Moon,
 } from "lucide-react";
 import "katex/dist/katex.min.css";
 import type { Folder, Note, NotePage, Version } from "@/lib/notes";
@@ -109,6 +111,7 @@ import { sample } from "@/lib/editor/sample";
 import { initialTitle, newNote, newPage, pagesFor, repository } from "@/lib/notes";
 import { supabase } from "@/integrations/supabase/client";
 import AuthScreen from "@/components/auth/AuthScreen";
+import { relativeTime } from "@/lib/relativeTime";
 import { Settings, defaultPreferences, type Preferences } from "./Settings";
 import { OrganizerItem } from "./OrganizerItem";
 import { documentContent } from "./document";
@@ -1756,7 +1759,7 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
         <span className="library-note-copy">
           <strong>{note.title}</strong>
           <small>
-            {folderName(note.folder_id)} · Updated {new Date(note.updated_at).toLocaleDateString()}
+            {folderName(note.folder_id)} · Edited {relativeTime(note.updated_at)}
           </small>
         </span>
         {note.is_favorite && <Star size={14} fill="currentColor" />}
@@ -1786,7 +1789,9 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
   if (supabase && !user && !sharedView) return <AuthScreen />;
   if (workspace?.noteId && !active)
     return (
-      <p role="status">This note is loading or unavailable. Reopen it from the library to retry.</p>
+      <p className="app-status" role="status">
+        This note is loading or unavailable. Reopen it from the library to retry.
+      </p>
     );
   if (space !== "notes" && !sharedView)
     return (
@@ -1802,7 +1807,7 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
         </div>
         <Suspense
           fallback={
-            <p className="space-loading" role="status">
+            <p className="space-loading app-status" role="status">
               Loading workspace…
             </p>
           }
@@ -1845,14 +1850,16 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
                   <span className="brand-mark">λ</span>
                   <span>lemma</span>
                 </Button>
-                <Button
-                  variant="ghost"
-                  className="icon-button sidebar-collapse"
-                  aria-label="Collapse sidebar"
-                  onClick={() => setSidebar(false)}
-                >
-                  <PanelLeftClose size={16} />
-                </Button>
+                {!workspace && (
+                  <Button
+                    variant="ghost"
+                    className="icon-button sidebar-collapse"
+                    aria-label="Collapse sidebar"
+                    onClick={() => setSidebar(false)}
+                  >
+                    <PanelLeftClose size={16} />
+                  </Button>
+                )}
               </div>
               <Button variant="ghost" className="new-note" onClick={() => create(currentFolder)}>
                 <Plus size={15} />
@@ -1927,9 +1934,14 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
                 >
                   <Settings2 size={15} /> Settings
                 </Button>
-                <Button variant="ghost" className="settings-item" onClick={toggleTheme}>
-                  <Contrast size={15} />
-                  <span>{dark ? "Dark appearance" : "Light appearance"}</span>
+                <Button
+                  variant="ghost"
+                  className="settings-item"
+                  onClick={toggleTheme}
+                  aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+                >
+                  {dark ? <Sun size={15} /> : <Moon size={15} />}
+                  <span>{dark ? "Light theme" : "Dark theme"}</span>
                 </Button>
               </div>
             </aside>
@@ -1938,7 +1950,7 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
         <section className="library-workspace">
           {home && !currentFolder && !favoritesOnly && !search && !tagFilter ? (
             <>
-              {!sidebar && (
+              {!sidebar && !workspace && (
                 <Button
                   variant="ghost"
                   className="home-sidebar-open icon-button"
@@ -1968,7 +1980,7 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
             <>
               <header className="library-header">
                 <div className="library-heading">
-                  {!sidebar && (
+                  {!sidebar && !workspace && (
                     <Button
                       variant="ghost"
                       className="icon-button library-sidebar-open"
@@ -2281,15 +2293,17 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
                 <span className="brand-mark">λ</span>
                 <span>lemma</span>
               </Button>
-              <Button
-                variant="ghost"
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
-                className="icon-button sidebar-collapse"
-                onClick={() => setSidebar(false)}
-              >
-                <PanelLeftClose size={16} />
-              </Button>
+              {!workspace && (
+                <Button
+                  variant="ghost"
+                  aria-label="Collapse sidebar"
+                  title="Collapse sidebar"
+                  className="icon-button sidebar-collapse"
+                  onClick={() => setSidebar(false)}
+                >
+                  <PanelLeftClose size={16} />
+                </Button>
+              )}
             </div>
             <Button variant="ghost" className="new-note" onClick={() => create(currentFolder)}>
               <Plus size={15} />
@@ -2355,9 +2369,14 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
               >
                 <Settings2 size={15} /> Settings
               </Button>
-              <Button variant="ghost" onClick={toggleTheme} className="settings-item">
-                <Contrast size={15} />
-                <span>{dark ? "Dark appearance" : "Light appearance"}</span>
+              <Button
+                variant="ghost"
+                onClick={toggleTheme}
+                className="settings-item"
+                aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+              >
+                {dark ? <Sun size={15} /> : <Moon size={15} />}
+                <span>{dark ? "Light theme" : "Dark theme"}</span>
               </Button>
             </div>
           </aside>
@@ -2410,11 +2429,11 @@ export default function Editor({ workspace }: { workspace?: EmbeddedWorkspace } 
                 onShare={shareLink}
                 onRename={rename}
                 onLibrary={() => showLibrary()}
-                onSidebar={() => setSidebar((v) => !v)}
                 onExport={() => setExportOpen(true)}
                 onHistory={loadHistory}
                 onSettings={() => setSettingsOpen(true)}
                 onFavorite={toggleFav}
+                favorite={!!active?.is_favorite}
                 shared={!!active?.share_token}
                 onRevoke={revokeShare}
                 exportDialog={

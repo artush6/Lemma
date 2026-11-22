@@ -15,7 +15,6 @@ it("selects an explicit reading mode from a menu", async () => {
       onShare={() => {}}
       onRename={() => {}}
       onLibrary={() => {}}
-      onSidebar={() => {}}
       onExport={() => {}}
       onHistory={() => {}}
       onSettings={() => {}}

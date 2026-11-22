@@ -102,10 +102,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Applies the stored device theme before first paint, matching readThemePreference/isDarkTheme,
+// so dark-mode users do not see a light flash while the client-only workspace mounts.
+const themeBootstrap = `try{var t=localStorage.getItem("lemma:theme");if(t!=="light"&&t!=="dark"&&t!=="system")t=localStorage.getItem("lemma:dark")==="true"?"dark":"system";if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         <HeadContent />
       </head>
       <body>

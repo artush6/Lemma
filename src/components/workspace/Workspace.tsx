@@ -76,6 +76,7 @@ import {
 } from "./model";
 import { FileSidebar } from "./FileSidebar";
 import { SidebarPreferences } from "./SidebarPreferences";
+import { deviceSettingsEvent, readDevicePreferences } from "@/lib/devicePreferences";
 import { getAttachment, storeAttachment } from "./attachmentStore";
 const CodeLab = lazy(() => import("../spaces/CodeLab"));
 const Flashcards = lazy(() => import("../spaces/Flashcards"));
@@ -138,11 +139,15 @@ function FileView({
   return (
     <div className="workspace-file">
       {error ? (
-        <p role="alert">{error}</p>
+        <p className="app-status is-error" role="alert">
+          {error}
+        </p>
       ) : attachment ? (
         <AttachmentPreview attachment={attachment} />
       ) : (
-        <p role="status">Loading document…</p>
+        <p className="app-status" role="status">
+          Loading document…
+        </p>
       )}
     </div>
   );
@@ -183,11 +188,20 @@ export default function Workspace() {
     };
   }, []);
   if (shared) return <Editor />;
-  if (!ready) return <p role="status">Loading workspace…</p>;
+  if (!ready)
+    return (
+      <p className="app-status" role="status">
+        Loading workspace…
+      </p>
+    );
   if (!user)
     return (
       <>
-        {authError && <p role="alert">{authError}</p>}
+        {authError && (
+          <p className="app-status-banner" role="alert">
+            {authError}
+          </p>
+        )}
         <AuthScreen />
       </>
     );
@@ -227,6 +241,16 @@ export function StudyWorkspace({ owner }: { owner: string }) {
   const [focus, setFocus] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 700);
   const [sidebarHost, setSidebarHost] = useState<HTMLDivElement | null>(null);
+  const [sidebarWidth, setSidebarWidth] = useState(() => readDevicePreferences().sidebarWidth);
+  useEffect(() => {
+    const sync = () => setSidebarWidth(readDevicePreferences().sidebarWidth);
+    window.addEventListener(deviceSettingsEvent, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(deviceSettingsEvent, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
   const [dark, setDark] = useState(document.documentElement.classList.contains("dark"));
   const [narrow, setNarrow] = useState(window.innerWidth < 900);
   const [picker, setPicker] = useState<{ pane: PaneId; type: "all" } | null>(null);
@@ -848,10 +872,11 @@ export function StudyWorkspace({ owner }: { owner: string }) {
         )}
         <div
           ref={setSidebarHost}
-          className={`workspace-sidebar ${activeResource?.kind === "code" || activeResource?.kind === "cards" ? "has-preferences" : ""}`}
+          className={`workspace-sidebar ${activeResource?.kind === "note" || activeResource?.kind === "library" ? "" : "has-preferences"}`}
+          style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}
           hidden={!sidebarOpen || focus}
         >
-          {(activeResource?.kind === "code" || activeResource?.kind === "cards") && (
+          {activeResource?.kind !== "note" && activeResource?.kind !== "library" && (
             <SidebarPreferences />
           )}
           {activeResource?.kind !== "note" &&
@@ -864,7 +889,6 @@ export function StudyWorkspace({ owner }: { owner: string }) {
                 onOpen={(note) => openNote(note, layout.activePane)}
                 onLibrary={() => open({ id: "library", kind: "library", title: "Library" })}
                 onCreate={() => void create(layout.activePane)}
-                onClose={() => setSidebarOpen(false)}
               />
             )}
         </div>
@@ -1153,7 +1177,13 @@ export function StudyWorkspace({ owner }: { owner: string }) {
                       setLayout((s) => ({ ...s, activePane: pane }));
                   }}
                 >
-                  <Suspense fallback={<p role="status">Loading workspace…</p>}>
+                  <Suspense
+                    fallback={
+                      <p className="app-status" role="status">
+                        Loading…
+                      </p>
+                    }
+                  >
                     {resource.kind === "note" || resource.kind === "library" ? (
                       <Editor workspace={embedded} />
                     ) : resource.kind === "code" ? (

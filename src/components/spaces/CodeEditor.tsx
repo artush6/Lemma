@@ -3,7 +3,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 
-// Quiet surfaces, distinct syntax and visible diagnostics in both appearances.
+// Surfaces follow the shared Lemma paper/soft/line palette; distinct syntax and visible diagnostics in both appearances.
 const defineThemes: BeforeMount = (monaco) => {
   monaco.editor.defineTheme("lemma-light", {
     base: "vs",
@@ -22,16 +22,16 @@ const defineThemes: BeforeMount = (monaco) => {
       { token: "invalid", foreground: "B91C1C", fontStyle: "underline" },
     ],
     colors: {
-      "editor.background": "#FCFCFD",
+      "editor.background": "#FFFFFF",
       "editor.foreground": "#243247",
-      "editor.lineHighlightBackground": "#F0F4FA",
-      "editorLineNumber.foreground": "#758396",
-      "editorLineNumber.activeForeground": "#334155",
+      "editor.lineHighlightBackground": "#F7F7F5",
+      "editorLineNumber.foreground": "#8A8984",
+      "editorLineNumber.activeForeground": "#37352F",
       "editor.selectionBackground": "#DBEAFE",
       "editor.inactiveSelectionBackground": "#E8EDF4",
       "editorCursor.foreground": "#2563EB",
-      "editorIndentGuide.background1": "#E2E8F0",
-      "editorIndentGuide.activeBackground1": "#94A3B8",
+      "editorIndentGuide.background1": "#E6E6E3",
+      "editorIndentGuide.activeBackground1": "#B5B4B0",
       "editorBracketMatch.background": "#DBEAFE",
       "editorBracketMatch.border": "#93C5FD",
       "editorError.foreground": "#DC2626",
@@ -57,22 +57,22 @@ const defineThemes: BeforeMount = (monaco) => {
       { token: "invalid", foreground: "FCA5A5", fontStyle: "underline" },
     ],
     colors: {
-      "editor.background": "#0D1420",
+      "editor.background": "#242424",
       "editor.foreground": "#DCE5F3",
-      "editor.lineHighlightBackground": "#172235",
-      "editorLineNumber.foreground": "#7E8FA9",
-      "editorLineNumber.activeForeground": "#DBEAFE",
+      "editor.lineHighlightBackground": "#2B2B2B",
+      "editorLineNumber.foreground": "#8F8E89",
+      "editorLineNumber.activeForeground": "#E6E6E4",
       "editor.selectionBackground": "#253F64",
-      "editor.inactiveSelectionBackground": "#202F45",
+      "editor.inactiveSelectionBackground": "#333A44",
       "editorCursor.foreground": "#93C5FD",
-      "editorIndentGuide.background1": "#243147",
-      "editorIndentGuide.activeBackground1": "#526783",
+      "editorIndentGuide.background1": "#383838",
+      "editorIndentGuide.activeBackground1": "#5A5A5A",
       "editorBracketMatch.background": "#253F64",
       "editorBracketMatch.border": "#607EAB",
       "editorError.foreground": "#F87171",
       "editorWarning.foreground": "#FDBA74",
       "editorInfo.foreground": "#93C5FD",
-      "editorWidget.background": "#172235",
+      "editorWidget.background": "#2B2B2B",
     },
   });
 };

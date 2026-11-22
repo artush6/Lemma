@@ -442,17 +442,13 @@ export default function CodeLab({
             {datasetError || snippetError || folderError}
           </p>
         )}
-        <p className="space-hint device-storage-note">
-          Saved on this device · C++ sends code and selected input to Compiler Explorer. Python
-          loads its runtime from jsDelivr.
-        </p>
         <header className="space-header">
           <div className="min-w-0">
             <span className="panel-eyebrow">Code Lab</span>
             <Input
               className="space-title"
               value={editingData ? editingData.name : active.name}
-              aria-label="Name"
+              aria-label={editingData ? "Dataset name" : "File name"}
               onChange={(e) =>
                 editingData
                   ? setDatasets((l) =>
@@ -461,6 +457,10 @@ export default function CodeLab({
                   : patch({ name: e.target.value })
               }
             />
+            <p className="space-hint device-storage-note">
+              Saved on this device · C++ sends code and selected input to Compiler Explorer. Python
+              loads its runtime from jsDelivr.
+            </p>
           </div>
           <div className="space-actions">
             <WorkspaceShortcuts space="code" />

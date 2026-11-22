@@ -1,6 +1,20 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Eye, Pencil, Focus, Share2, MoreHorizontal } from "lucide-react";
+import {
+  ChevronDown,
+  Eye,
+  Pencil,
+  Focus,
+  Share2,
+  MoreHorizontal,
+  Star,
+  StarOff,
+  Download,
+  History,
+  Link2Off,
+  Settings2,
+  PencilLine,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -20,11 +34,11 @@ export function NoteHeader({
   onShare,
   onRename,
   onLibrary,
-  onSidebar,
   onExport,
   onHistory,
   onSettings,
   onFavorite,
+  favorite = false,
   shared,
   onRevoke,
   exportDialog,
@@ -38,11 +52,11 @@ export function NoteHeader({
   onShare: () => void;
   onRename: () => void;
   onLibrary: () => void;
-  onSidebar: () => void;
   onExport: () => void;
   onHistory: () => void;
   onSettings: () => void;
   onFavorite: () => void;
+  favorite?: boolean;
   shared: boolean;
   onRevoke: () => void;
   exportDialog: ReactNode;
@@ -97,7 +111,11 @@ export function NoteHeader({
           <Focus size={15} />
           <span className="workspace-control-label">Focus</span>
         </Button>
-        <span className={`workspace-note-save ${saved}`} role="status">
+        <span
+          className={`workspace-note-save ${saved}`}
+          role="status"
+          title={saved === "saving" ? "Saving…" : saved === "offline" ? "Saved locally" : "Saved"}
+        >
           <i />
           {saved === "saving" ? "Saving…" : saved === "offline" ? "Saved locally" : "Saved"}
         </span>
@@ -117,17 +135,36 @@ export function NoteHeader({
               <MoreHorizontal size={18} />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="workspace-context">
-            <DropdownMenuItem onSelect={onRename}>Rename note</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onFavorite}>Toggle favorite</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onExport}>Export…</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onHistory}>Version history</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onFocus}>Focus mode</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onShare}>Share read-only link</DropdownMenuItem>
+          <DropdownMenuContent align="end" className="workspace-context workspace-note-menu">
+            <DropdownMenuItem onSelect={onRename}>
+              <PencilLine size={15} /> Rename
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onFavorite}>
+              {favorite ? <StarOff size={15} /> : <Star size={15} />}
+              {favorite ? "Remove from favorites" : "Add to favorites"}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onSidebar}>Toggle note sidebar</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onSettings}>Writing settings…</DropdownMenuItem>
-            {shared && <DropdownMenuItem onSelect={onRevoke}>Stop sharing</DropdownMenuItem>}
+            <DropdownMenuItem onSelect={onExport}>
+              <Download size={15} /> Export…
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onHistory}>
+              <History size={15} /> Version history
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onShare} className="workspace-menu-compact-share">
+              <Share2 size={15} /> Share read-only link
+            </DropdownMenuItem>
+            {shared && (
+              <DropdownMenuItem onSelect={onRevoke}>
+                <Link2Off size={15} /> Stop sharing
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={onFocus} className="workspace-menu-compact-focus">
+              <Focus size={15} /> Focus mode
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onSettings}>
+              <Settings2 size={15} /> Writing settings…
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         {exportDialog}

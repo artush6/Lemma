@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, FilePlus2, FolderPlus, Search, Star } from "lucide-react";
 import type { Folder, Note } from "@/lib/notes";
 import { NoteIcon } from "./NoteIcon";
+import { relativeTime as relative } from "@/lib/relativeTime";
 
 type Props = {
   name: string;
@@ -18,14 +19,6 @@ type Props = {
 
 const dayMs = 86_400_000;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
-function relative(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  if (diff < 3_600_000) return `${Math.max(1, Math.round(diff / 60_000))} min ago`;
-  if (diff < dayMs) return `${Math.round(diff / 3_600_000)} h ago`;
-  if (diff < 2 * dayMs) return "Yesterday";
-  return new Date(iso).toLocaleDateString([], { day: "numeric", month: "short" });
-}
 
 export default function Home({
   name,
@@ -155,7 +148,7 @@ export default function Home({
           </div>
           {folders.filter((f) => !f.parent_id).length > 0 && (
             <>
-              <h2 className="home-sub">Spaces</h2>
+              <h2 className="home-sub">Folders</h2>
               <div className="home-spaces">
                 {folders
                   .filter((f) => !f.parent_id)

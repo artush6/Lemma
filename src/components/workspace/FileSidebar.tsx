@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Home, PanelLeftClose, Plus, Search, Folder as FolderIcon } from "lucide-react";
+import { Home, Plus, Search, Folder as FolderIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NoteIcon } from "../editor/NoteIcon";
 import type { Note, Folder } from "@/lib/notes";
@@ -11,14 +11,12 @@ export function FileSidebar({
   onOpen,
   onLibrary,
   onCreate,
-  onClose,
 }: {
   notes: (Note & { icon?: string })[];
   folders: Folder[];
   onOpen: (note: Note) => void;
   onLibrary: () => void;
   onCreate: () => void;
-  onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
   const matches = notes.filter((note) =>
@@ -42,14 +40,6 @@ export function FileSidebar({
           <Button variant="ghost" className="brand-button" onClick={onLibrary}>
             <span className="brand-mark">λ</span>
             <span>lemma</span>
-          </Button>
-          <Button
-            variant="ghost"
-            className="icon-button sidebar-collapse"
-            aria-label="Collapse document sidebar"
-            onClick={onClose}
-          >
-            <PanelLeftClose size={16} />
           </Button>
         </div>
         <Button variant="ghost" className="new-note" onClick={onCreate}>
