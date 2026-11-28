@@ -37,19 +37,20 @@ Other existing tools: Radix UI primitives, Lucide, CVA/clsx/tailwind-merge, Reac
 
 ## Design system and accessibility
 
-Canonical source is the effective cascade in `src/styles.css`. Since 2026-11-22 the final screen-only “Unified surfaces” block is the single palette: it applies to `:root`, `.lemma-app`, Settings, organizer menus and auth, and shadcn tokens (`--background`, `--popover`, `--border`, `--control-accent` …) alias the Lemma tokens. Add new colours there, not on individual components. “Unified navigation rails” defines sidebar rows/headers for Notes, Code Lab, Flashcards and file views. See `docs/engineering/UI_CONSISTENCY.md`. Earlier layers remain for print/legacy selectors. It is plain editor CSS alongside Tailwind/shared `src/components/ui` primitives. No Figma reference or formal spacing/type/motion scale was found. Do not assume the initial sage palette is current.
+Canonical source is the effective cascade in `src/styles.css`. Since 2026-11-22 the final screen-only “Unified surfaces” block is the single palette: it applies to `:root`, `.lemma-app`, Settings, organizer menus and auth, and shadcn tokens (`--background`, `--popover`, `--border`, `--control-accent` …) alias the Lemma tokens. Add new colours there, not on individual components. “Unified navigation rails” defines sidebar rows/headers for Notes, Code Lab, Flashcards and file views. See `docs/engineering/UI_CONSISTENCY.md`. Earlier layers remain for print/legacy selectors. It is plain editor CSS alongside Tailwind/shared `src/components/ui` primitives. No Figma reference or formal spacing/type/motion scale was found. Do not assume the initial sage palette is current. Since 2026-11-28 the last screen-only “Neutral desk” block overrides that palette with Apple-style neutrals. It also defines the shell: a 56px `.workspace-rail` (a bottom bar ≤680px) holding Library, the sidebar toggle and the vertical space switcher; panes as 12px-radius white cards on the desk with 8px gutters; and a 2px `--focus` top edge on the active pane in splits. Blue (`--focus`) is reserved for keyboard focus and the active pane; primary actions stay ink.
 
-| Token                             | Light                       | Dark                        |
-| --------------------------------- | --------------------------- | --------------------------- |
-| desk (editor backdrop)            | #f0f0ee                     | #161616                     |
-| paper / surface                   | #ffffff / #ffffff           | #242424 / #242424           |
-| soft (cards, popovers in dark)    | #f7f7f5                     | #2b2b2b                     |
-| hover / active                    | #f0f0ee / #e8e8e6           | #323232 / #3a3a3a           |
-| ink / ink-strong / muted          | #37352f / #242321 / #6f6e6a | #e6e6e4 / #f3f3f2 / #b0afaa |
-| line / line-strong                | #e6e6e3 / #d4d4d1           | #383838 / #4a4a4a           |
-| accent (monochrome) / accent-soft | #242321 / #f0f0ee           | #f3f3f2 / #323232           |
+| Token                              | Light                       | Dark                        |
+| ---------------------------------- | --------------------------- | --------------------------- |
+| desk (workspace + editor backdrop) | #f5f5f7                     | #000000                     |
+| paper / surface                    | #ffffff / #ffffff           | #1c1c1e / #1c1c1e           |
+| soft (cards, popovers in dark)     | #f5f5f7                     | #2c2c2e                     |
+| hover / active                     | #f0f0f2 / #e8e8ed           | #2c2c2e / #3a3a3c           |
+| ink / ink-strong / muted           | #1d1d1f / #111113 / #6e6e73 | #f5f5f7 / #ffffff / #98989d |
+| line / line-strong                 | #e5e5ea / #d2d2d7           | #38383a / #48484a           |
+| accent (monochrome) / accent-soft  | #1d1d1f / #f0f0f2           | #f5f5f7 / #2c2c2e           |
+| focus (rings, active pane)         | #0071e3                     | #2997ff                     |
 
-Use `--r-sm: 4px`, `--r-md: 6px`, `--r-lg: 8px`, `--overlay` for every modal scrim, `--shadow-pop` and surface-specific variables. The root document applies the stored theme before first paint. UI/document default native system sans; JetBrains Mono remains available via Google Fonts, while Monaco uses native monospace; document default 16px / 1.65 from Preferences. Explicit Serif/Mono choices remain available. Default sidebar width 244px, comfortable density, document margin 20mm. Values are existing defaults, not a complete design scale.
+Use `--r-sm: 6px`, `--r-md: 8px`, `--r-lg: 12px`, `--r-pane: 12px`, `--overlay` for every modal scrim, `--shadow-pop` and surface-specific variables. The root document applies the stored theme before first paint. UI/document default native system sans; JetBrains Mono remains available via Google Fonts, while Monaco uses native monospace; document default 16px / 1.65 from Preferences. Explicit Serif/Mono choices remain available. Default sidebar width 244px, comfortable density, document margin 20mm. Values are existing defaults, not a complete design scale.
 
 Shared patterns: Button and Radix dialogs; NoteIcon across metadata/navigation; OrganizerItem, DocHeader, BlockMenu and compact Outline. Graph controls portal into the workspace side-panel host; equations use anchored themed popovers. Do not reserve extra printable columns or place editing controls inside the canvas.
 

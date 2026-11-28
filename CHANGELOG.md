@@ -4,6 +4,65 @@ One dated section per commit, newest first. Changes belonging to the same commit
 
 The older per-file entries below were consolidated by their actual commits. Their detailed evidence and historical limitations are retained. Git history remains the source of the exact diff.
 
+<a id="neutral-desk-and-workspace-rail"></a>
+
+## 2026-11-28 — Neutral desk palette and workspace rail
+
+First implementation slice of the Lemma redesign (design canvas “Lemma Redesign”, handoff phases 1–2): tokens and shell. The goal is calmer, more neutral surfaces, and a header that no longer carries global navigation.
+
+### Palette and states
+
+**Before:** warm greys (#f0f0ee desk, #37352f ink, #6f6e6a muted) and a #242424 dark theme. Focus rings used the monochrome accent (near-black, or near-white in dark mode), so they were hard to tell apart from selected states.
+
+**After:** a final screen-only “Neutral desk” block in `src/styles.css` overrides the Unified-surfaces palette.
+
+- **Light:** white paper on a #f5f5f7 desk, #1d1d1f ink, #6e6e73 secondary text, #e5e5ea / #d2d2d7 lines.
+- **Dark:** #1c1c1e paper on a black desk, #f5f5f7 ink, #98989d secondary text.
+- **Primary actions** stay ink (`--accent` is still monochrome).
+- **Focus:** a new `--focus` token (#0071e3 light, #2997ff dark) is the only blue. It drives keyboard focus rings and the shadcn `--ring`.
+- **Radii** are now 6 / 8 / 12px, plus a 12px `--r-pane`.
+
+### Shell
+
+**Before:** a 48px header held Library, the sidebar toggle, the Notes / Code Lab / Flashcards switcher, the note breadcrumb and note actions. Panes were edge-to-edge regions separated by 1px lines, and the active pane had no visible marker.
+
+**After:**
+
+- **Rail:** a 56px left rail (`.workspace-rail`) holds Library, the sidebar toggle and the space switcher, now icon-only with vertical keyboard navigation. On phones (≤680px) it becomes a bottom bar with 44px targets.
+- **Header:** it now carries only the open resource's breadcrumb and actions.
+- **Panes:** white cards with 12px corners on the desk, separated by an 8px gutter. The divider is invisible until hovered or focused.
+- **Active pane:** in a split, it shows a 2px blue top edge.
+- **Tabs:** selected tabs are soft chips instead of underlines.
+- **Sidebars:** the Notes, Code Lab and Flashcards sidebars sit on the desk, and their selected rows are white chips.
+
+The Library and Sidebar buttons and the “Spaces” tablist keep their accessible names and keyboard behaviour. `SpaceSwitcher` gains an optional `orientation` prop, and the standalone editor keeps the horizontal switcher.
+
+### Compatibility, verification and rollback
+
+No routes, persisted note/page/history/share/recovery formats, preferences shape, storage keys, dependencies, SQL or authorization changed. All new CSS is inside `@media screen`, and print hides the rail. Measured A4 document width is unchanged at 793.69px.
+
+Verification:
+
+- `npm run typecheck` passed.
+- `npm run test` passed **107 tests / 27 files**.
+- `npm run check:unused` passed (122 modules / 34 entrypoints).
+- Prettier check on the changed files passed.
+- ESLint on `Workspace.tsx` and `SpaceSwitcher.tsx` reported no problems.
+- `npm run build` passed.
+
+Browser checks used the local workspace harness with stubbed Supabase and synthetic notes. They covered:
+
+- light and dark mode at 1440×900, and 375×812;
+- Home/library, the note editor, a horizontal split, Code Lab with Monaco, and Flashcards;
+- keyboard focus ring colour and the sidebar selected rows;
+- no horizontal overflow at 375px, and no console errors.
+
+Not verified: live auth/cloud save/share/history, physical touch devices, screen readers, reduced-motion emulation, vertical and four-pane splits, print/PDF output and deployment.
+
+Not in this slice (later redesign phases): desk presets (Focus/Pair/Study), in-page floating windows, links between cards or experiments and their sources, Make card from selection, and the simplified Home and import flows.
+
+Roll back with a normal revert commit; no data migration is needed.
+
 <a id="unified-surfaces-and-navigation"></a>
 
 ## 2026-11-22 — Unify surfaces, navigation rails and workspace states

@@ -796,7 +796,10 @@ export function StudyWorkspace({ owner }: { owner: string }) {
     <div
       className={`study-workspace lemma-app ${dark ? "dark" : ""} ${focus ? "workspace-focus" : ""}`}
     >
-      <header className="workspace-header" hidden={focus}>
+      <nav className="workspace-rail" aria-label="Workspace" hidden={focus}>
+        <span className="workspace-rail-mark" aria-hidden="true">
+          L
+        </span>
         <div className="workspace-header-tools">
           <Button
             variant="ghost"
@@ -805,7 +808,7 @@ export function StudyWorkspace({ owner }: { owner: string }) {
             aria-label="Library"
             onClick={() => open({ id: "library", kind: "library", title: "Library" })}
           >
-            <Home size={17} />
+            <Home size={18} />
           </Button>
           <Button
             variant="ghost"
@@ -815,487 +818,493 @@ export function StudyWorkspace({ owner }: { owner: string }) {
             aria-pressed={sidebarOpen}
             onClick={() => setSidebarOpen(!sidebarOpen)}
           >
-            <PanelLeft size={17} />
+            <PanelLeft size={18} />
           </Button>
-          <span className="workspace-brand">Lemma</span>
         </div>
-        <div ref={setHeaderHost} className="workspace-editor-header" />
-        <SpaceSwitcher value={space} onChange={openSpace} />
-        {activeResource?.kind !== "note" && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="workspace-tool-focus"
-            onClick={() => setFocus(true)}
-            title="Focus · ⌘/Ctrl Shift F"
-          >
-            <Focus size={16} /> Focus
-          </Button>
-        )}
-      </header>
-      {focus && (
-        <button className="workspace-exit-focus" onClick={() => setFocus(false)}>
-          Restore workspace <kbd>Esc</kbd>
-        </button>
-      )}
-      {error && (
-        <div className="workspace-error" role="alert">
-          {error}
-          <button aria-label="Dismiss message" onClick={() => setError("")}>
-            <X size={14} />
+        <SpaceSwitcher value={space} onChange={openSpace} orientation="vertical" />
+      </nav>
+      <div className="workspace-main">
+        <header className="workspace-header" hidden={focus}>
+          <div ref={setHeaderHost} className="workspace-editor-header" />
+          {activeResource?.kind !== "note" && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="workspace-tool-focus"
+              onClick={() => setFocus(true)}
+              title="Focus · ⌘/Ctrl Shift F"
+            >
+              <Focus size={16} /> Focus
+            </Button>
+          )}
+        </header>
+        {focus && (
+          <button className="workspace-exit-focus" onClick={() => setFocus(false)}>
+            Restore workspace <kbd>Esc</kbd>
           </button>
-        </div>
-      )}
-      {layout.split && narrow && !focus && (
-        <button
-          className="workspace-mobile-pane"
-          onClick={() =>
-            setLayout((s) => ({
-              ...s,
-              activePane:
-                visiblePaneIds(s)[
-                  (visiblePaneIds(s).indexOf(s.activePane) + 1) % visiblePaneIds(s).length
-                ]!,
-            }))
-          }
-        >
-          <ArrowLeftRight size={14} /> Switch pane
-        </button>
-      )}
-      <div className="workspace-body">
-        {sidebarOpen && !focus && (
-          <button
-            className="workspace-sidebar-dismiss"
-            aria-label="Close sidebar"
-            onClick={() => setSidebarOpen(false)}
-          />
         )}
-        <div
-          ref={setSidebarHost}
-          className={`workspace-sidebar ${activeResource?.kind === "note" || activeResource?.kind === "library" ? "" : "has-preferences"}`}
-          style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}
-          hidden={!sidebarOpen || focus}
-        >
-          {activeResource?.kind !== "note" && activeResource?.kind !== "library" && (
-            <SidebarPreferences />
+        {error && (
+          <div className="workspace-error" role="alert">
+            {error}
+            <button aria-label="Dismiss message" onClick={() => setError("")}>
+              <X size={14} />
+            </button>
+          </div>
+        )}
+        {layout.split && narrow && !focus && (
+          <button
+            className="workspace-mobile-pane"
+            onClick={() =>
+              setLayout((s) => ({
+                ...s,
+                activePane:
+                  visiblePaneIds(s)[
+                    (visiblePaneIds(s).indexOf(s.activePane) + 1) % visiblePaneIds(s).length
+                  ]!,
+              }))
+            }
+          >
+            <ArrowLeftRight size={14} /> Switch pane
+          </button>
+        )}
+        <div className="workspace-body">
+          {sidebarOpen && !focus && (
+            <button
+              className="workspace-sidebar-dismiss"
+              aria-label="Close sidebar"
+              onClick={() => setSidebarOpen(false)}
+            />
           )}
-          {activeResource?.kind !== "note" &&
-            activeResource?.kind !== "library" &&
-            activeResource?.kind !== "code" &&
-            activeResource?.kind !== "cards" && (
-              <FileSidebar
-                notes={notes}
-                folders={folders}
-                onOpen={(note) => openNote(note, layout.activePane)}
-                onLibrary={() => open({ id: "library", kind: "library", title: "Library" })}
-                onCreate={() => void create(layout.activePane)}
-              />
+          <div
+            ref={setSidebarHost}
+            className={`workspace-sidebar ${activeResource?.kind === "note" || activeResource?.kind === "library" ? "" : "has-preferences"}`}
+            style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}
+            hidden={!sidebarOpen || focus}
+          >
+            {activeResource?.kind !== "note" && activeResource?.kind !== "library" && (
+              <SidebarPreferences />
             )}
-        </div>
-        <div
-          ref={grid}
-          className={`workspace-grid ${visiblePanes.length > 2 ? "is-multi" : ""} ${dragging ? "is-dragging" : ""} ${layout.split && !narrow && !focus ? "is-split" : ""} orientation-${layout.orientation}`}
-          style={{ "--split-ratio": `${layout.ratio}%` } as CSSProperties}
-        >
-          {visiblePanes.map((pane) => (
-            <section
-              key={pane}
-              className={`workspace-pane-header pane-${pane}`}
-              style={paneStyle(pane, true)}
-              hidden={focus}
-            >
-              <div
-                role="tablist"
-                aria-label={`${pane} pane tabs`}
-                className="workspace-tabs"
-                onDragOver={(e) => {
-                  if (e.dataTransfer.types.includes(dragType)) e.preventDefault();
-                }}
-                onDrop={(e) => receive(e, pane)}
+            {activeResource?.kind !== "note" &&
+              activeResource?.kind !== "library" &&
+              activeResource?.kind !== "code" &&
+              activeResource?.kind !== "cards" && (
+                <FileSidebar
+                  notes={notes}
+                  folders={folders}
+                  onOpen={(note) => openNote(note, layout.activePane)}
+                  onLibrary={() => open({ id: "library", kind: "library", title: "Library" })}
+                  onCreate={() => void create(layout.activePane)}
+                />
+              )}
+          </div>
+          <div
+            ref={grid}
+            className={`workspace-grid ${visiblePanes.length > 2 ? "is-multi" : ""} ${dragging ? "is-dragging" : ""} ${layout.split && !narrow && !focus ? "is-split" : ""} orientation-${layout.orientation}`}
+            style={{ "--split-ratio": `${layout.ratio}%` } as CSSProperties}
+          >
+            {visiblePanes.map((pane) => (
+              <section
+                key={pane}
+                className={`workspace-pane-header pane-${pane}`}
+                data-active={visiblePanes.length > 1 && pane === layout.activePane}
+                style={paneStyle(pane, true)}
+                hidden={focus}
               >
-                {layout.panes[pane].tabs.map((id, index) => {
-                  const resource = layout.resources.find((r) => r.id === id);
-                  if (!resource) return null;
-                  const Icon =
-                    resource.kind === "code"
-                      ? Code2
-                      : resource.kind === "cards"
-                        ? Layers
-                        : FileText;
-                  return (
-                    <ContextMenu key={id}>
-                      <ContextMenuTrigger asChild>
-                        <div
-                          className={`workspace-tab ${layout.panes[pane].active === id ? "is-active" : ""}`}
-                          draggable
-                          onPointerDownCapture={(event) => {
-                            if (event.button === 0) event.stopPropagation();
-                          }}
-                          onDragStart={(e) => {
-                            e.dataTransfer.setData(dragType, JSON.stringify({ id, from: pane }));
-                            e.dataTransfer.effectAllowed = "move";
-                            setDragging(true);
-                          }}
-                          onDragOver={(e) => {
-                            if (e.dataTransfer.types.includes(dragType)) {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }
-                          }}
-                          onDrop={(e) => receive(e, pane, "center", index)}
-                        >
-                          <button
-                            role="tab"
-                            id={`tab-${pane}-${id}`}
-                            aria-selected={layout.panes[pane].active === id}
-                            tabIndex={layout.panes[pane].active === id ? 0 : -1}
-                            aria-controls={`panel-${pane}-${id}`}
-                            onClick={() => setLayout((s) => navigateResource(s, resource, pane))}
-                            onKeyDown={(e) => {
-                              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
-                                return;
-                              e.preventDefault();
-                              const tabs = layout.panes[pane].tabs;
-                              const next =
-                                e.key === "Home"
-                                  ? 0
-                                  : e.key === "End"
-                                    ? tabs.length - 1
-                                    : (index + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) %
-                                      tabs.length;
-                              setLayout((s) => ({
-                                ...s,
-                                activePane: pane,
-                                panes: {
-                                  ...s.panes,
-                                  [pane]: { ...s.panes[pane], active: tabs[next] },
-                                },
-                              }));
-                              document.getElementById(`tab-${pane}-${tabs[next]}`)?.focus();
-                            }}
-                          >
-                            <Icon size={15} />
-                            <span>{resource.title}</span>
-                          </button>
-                          <button
-                            className="workspace-tab-close"
-                            aria-label={`Close ${resource.title}`}
-                            onClick={() => setLayout((s) => closeTabs(s, pane, [id]))}
-                          >
-                            <X size={13} />
-                          </button>
-                        </div>
-                      </ContextMenuTrigger>
-                      <ContextMenuContent className="workspace-context">
-                        {(["left", "right", "top", "bottom"] as Direction[]).map((direction) => (
-                          <ContextMenuItem
-                            key={direction}
-                            disabled={moveInDirection(layout, id, pane, direction) === layout}
-                            onSelect={() => arrange(pane, direction, true, id)}
-                          >
-                            Move document {direction}
-                          </ContextMenuItem>
-                        ))}
-                        <ContextMenuItem onSelect={() => open(resource, opposite(pane))}>
-                          Duplicate view beside{resource.kind === "note" ? " (read only)" : ""}
-                        </ContextMenuItem>
-                        {resource.kind === "note" && (
-                          <ContextMenuItem
-                            onSelect={() => {
-                              const url = new URL(location.href);
-                              url.search = "";
-                              url.searchParams.set("note", resource.noteId);
-                              void navigator.clipboard
-                                .writeText(url.href)
-                                .catch(() => setError("Could not copy the note link."));
-                            }}
-                          >
-                            Copy document link
-                          </ContextMenuItem>
-                        )}
-                        <ContextMenuSeparator />
-                        <ContextMenuItem
-                          onSelect={() => setLayout((s) => closeTabs(s, pane, [id]))}
-                        >
-                          Close tab
-                        </ContextMenuItem>
-                        <ContextMenuItem
-                          onSelect={() =>
-                            setLayout((s) =>
-                              closeTabs(
-                                s,
-                                pane,
-                                s.panes[pane].tabs.filter((tab) => tab !== id),
-                              ),
-                            )
-                          }
-                        >
-                          Close other tabs
-                        </ContextMenuItem>
-                        <ContextMenuItem
-                          onSelect={() =>
-                            setLayout((s) =>
-                              closeTabs(s, pane, s.panes[pane].tabs.slice(index + 1)),
-                            )
-                          }
-                        >
-                          Close tabs to the right
-                        </ContextMenuItem>
-                      </ContextMenuContent>
-                    </ContextMenu>
-                  );
-                })}
-                {menu(pane)}
-              </div>
-              {layoutMenu(pane)}
-            </section>
-          ))}
-          {layout.split && visiblePanes.length === 2 && !narrow && !focus && (
-            <div
-              className="workspace-divider"
-              role="separator"
-              tabIndex={0}
-              aria-label="Resize panes"
-              aria-orientation={layout.orientation === "horizontal" ? "vertical" : "horizontal"}
-              aria-valuemin={25}
-              aria-valuemax={75}
-              aria-valuenow={Math.round(layout.ratio)}
-              onPointerDown={resize}
-              onDoubleClick={() => setLayout((s) => ({ ...s, ratio: 50 }))}
-              onKeyDown={(e) => {
-                if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(e.key)) {
-                  e.preventDefault();
-                  setLayout((s) => ({
-                    ...s,
-                    ratio:
-                      e.key === "Home"
-                        ? 50
-                        : Math.min(
-                            75,
-                            Math.max(
-                              25,
-                              s.ratio + (["ArrowLeft", "ArrowUp"].includes(e.key) ? -5 : 5),
-                            ),
-                          ),
-                  }));
-                }
-              }}
-            >
-              <span />
-            </div>
-          )}
-          {retained
-            .filter(
-              (r) =>
-                r.kind !== "note" ||
-                !retained.some(
-                  (other) =>
-                    other.kind === "note" && other.id !== r.id && other.noteId === r.noteId,
-                ),
-            )
-            .map((resource) => {
-              const containing = visiblePanes.filter((p) => layout.panes[p].active === resource.id);
-              const pane = containing.includes(layout.activePane)
-                ? layout.activePane
-                : containing[0];
-              const visible = !!pane;
-              const resourcePane =
-                pane || (layout.panes.right.tabs.includes(resource.id) ? "right" : "left");
-              // One live editing instance per identity. A second visible view is a read-only mirror below.
-              const embedded: EmbeddedWorkspace = {
-                sidebarHost,
-                sidebarOpen,
-                onSidebarChange: setSidebarOpen,
-                noteId: resource.kind === "note" ? resource.noteId : undefined,
-                active: visible && pane === layout.activePane,
-                headerHost,
-                onOpen: (note) => openNote(note, resourcePane),
-                onChange: updateNote,
-                externalNote:
-                  resource.kind === "note"
-                    ? notes.find((n) => n.id === resource.noteId)
-                    : undefined,
-                onRemoved: (id) => {
-                  const resourceId = `note:${id}`;
-                  setLayout((state) => {
-                    let next = state;
-                    for (const p of paneIds) next = closeTabs(next, p, [resourceId]);
-                    return {
-                      ...next,
-                      resources: next.resources.filter((r) => r.id !== resourceId),
-                      noteLayouts: Object.fromEntries(
-                        Object.entries(next.noteLayouts || {})
-                          .filter(([key]) => key !== resourceId)
-                          .map(([key, saved]) => [
-                            key,
-                            {
-                              ...saved,
-                              panes: Object.fromEntries(
-                                paneIds.map((p) => {
-                                  const tabs = saved.panes[p].tabs.filter(
-                                    (tab) => tab !== resourceId,
-                                  );
-                                  return [
-                                    p,
-                                    {
-                                      tabs,
-                                      active:
-                                        saved.panes[p].active === resourceId
-                                          ? tabs[0] || null
-                                          : saved.panes[p].active,
-                                    },
-                                  ];
-                                }),
-                              ) as Layout["panes"],
-                            },
-                          ]),
-                      ),
-                    };
-                  });
-                  setRetained((old) => old.filter((r) => r.id !== resourceId));
-                  setNotes((old) => old.filter((n) => n.id !== id));
-                },
-                onLibrary: () =>
-                  open({ id: "library", kind: "library", title: "Library" }, resourcePane),
-                onCreate: (folder) => void create(resourcePane, folder),
-                onSpace: openSpace,
-                onFocus: () => setFocus((v) => !v),
-                onDragNote: startNoteDrag,
-              };
-              return (
                 <div
-                  key={resource.id}
-                  role="tabpanel"
-                  data-active={visible && pane === layout.activePane}
-                  id={`panel-${pane || "closed"}-${resource.id}`}
-                  aria-labelledby={pane ? `tab-${pane}-${resource.id}` : undefined}
-                  className={`workspace-resource pane-${pane || "left"}`}
-                  style={paneStyle(pane)}
-                  hidden={!visible}
-                  onPointerDownCapture={() => {
-                    if (pane && pane !== layout.activePane)
-                      setLayout((s) => ({ ...s, activePane: pane }));
+                  role="tablist"
+                  aria-label={`${pane} pane tabs`}
+                  className="workspace-tabs"
+                  onDragOver={(e) => {
+                    if (e.dataTransfer.types.includes(dragType)) e.preventDefault();
                   }}
+                  onDrop={(e) => receive(e, pane)}
                 >
-                  <Suspense
-                    fallback={
-                      <p className="app-status" role="status">
-                        Loading…
-                      </p>
-                    }
+                  {layout.panes[pane].tabs.map((id, index) => {
+                    const resource = layout.resources.find((r) => r.id === id);
+                    if (!resource) return null;
+                    const Icon =
+                      resource.kind === "code"
+                        ? Code2
+                        : resource.kind === "cards"
+                          ? Layers
+                          : FileText;
+                    return (
+                      <ContextMenu key={id}>
+                        <ContextMenuTrigger asChild>
+                          <div
+                            className={`workspace-tab ${layout.panes[pane].active === id ? "is-active" : ""}`}
+                            draggable
+                            onPointerDownCapture={(event) => {
+                              if (event.button === 0) event.stopPropagation();
+                            }}
+                            onDragStart={(e) => {
+                              e.dataTransfer.setData(dragType, JSON.stringify({ id, from: pane }));
+                              e.dataTransfer.effectAllowed = "move";
+                              setDragging(true);
+                            }}
+                            onDragOver={(e) => {
+                              if (e.dataTransfer.types.includes(dragType)) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                              }
+                            }}
+                            onDrop={(e) => receive(e, pane, "center", index)}
+                          >
+                            <button
+                              role="tab"
+                              id={`tab-${pane}-${id}`}
+                              aria-selected={layout.panes[pane].active === id}
+                              tabIndex={layout.panes[pane].active === id ? 0 : -1}
+                              aria-controls={`panel-${pane}-${id}`}
+                              onClick={() => setLayout((s) => navigateResource(s, resource, pane))}
+                              onKeyDown={(e) => {
+                                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
+                                  return;
+                                e.preventDefault();
+                                const tabs = layout.panes[pane].tabs;
+                                const next =
+                                  e.key === "Home"
+                                    ? 0
+                                    : e.key === "End"
+                                      ? tabs.length - 1
+                                      : (index + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) %
+                                        tabs.length;
+                                setLayout((s) => ({
+                                  ...s,
+                                  activePane: pane,
+                                  panes: {
+                                    ...s.panes,
+                                    [pane]: { ...s.panes[pane], active: tabs[next] },
+                                  },
+                                }));
+                                document.getElementById(`tab-${pane}-${tabs[next]}`)?.focus();
+                              }}
+                            >
+                              <Icon size={15} />
+                              <span>{resource.title}</span>
+                            </button>
+                            <button
+                              className="workspace-tab-close"
+                              aria-label={`Close ${resource.title}`}
+                              onClick={() => setLayout((s) => closeTabs(s, pane, [id]))}
+                            >
+                              <X size={13} />
+                            </button>
+                          </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent className="workspace-context">
+                          {(["left", "right", "top", "bottom"] as Direction[]).map((direction) => (
+                            <ContextMenuItem
+                              key={direction}
+                              disabled={moveInDirection(layout, id, pane, direction) === layout}
+                              onSelect={() => arrange(pane, direction, true, id)}
+                            >
+                              Move document {direction}
+                            </ContextMenuItem>
+                          ))}
+                          <ContextMenuItem onSelect={() => open(resource, opposite(pane))}>
+                            Duplicate view beside{resource.kind === "note" ? " (read only)" : ""}
+                          </ContextMenuItem>
+                          {resource.kind === "note" && (
+                            <ContextMenuItem
+                              onSelect={() => {
+                                const url = new URL(location.href);
+                                url.search = "";
+                                url.searchParams.set("note", resource.noteId);
+                                void navigator.clipboard
+                                  .writeText(url.href)
+                                  .catch(() => setError("Could not copy the note link."));
+                              }}
+                            >
+                              Copy document link
+                            </ContextMenuItem>
+                          )}
+                          <ContextMenuSeparator />
+                          <ContextMenuItem
+                            onSelect={() => setLayout((s) => closeTabs(s, pane, [id]))}
+                          >
+                            Close tab
+                          </ContextMenuItem>
+                          <ContextMenuItem
+                            onSelect={() =>
+                              setLayout((s) =>
+                                closeTabs(
+                                  s,
+                                  pane,
+                                  s.panes[pane].tabs.filter((tab) => tab !== id),
+                                ),
+                              )
+                            }
+                          >
+                            Close other tabs
+                          </ContextMenuItem>
+                          <ContextMenuItem
+                            onSelect={() =>
+                              setLayout((s) =>
+                                closeTabs(s, pane, s.panes[pane].tabs.slice(index + 1)),
+                              )
+                            }
+                          >
+                            Close tabs to the right
+                          </ContextMenuItem>
+                        </ContextMenuContent>
+                      </ContextMenu>
+                    );
+                  })}
+                  {menu(pane)}
+                </div>
+                {layoutMenu(pane)}
+              </section>
+            ))}
+            {layout.split && visiblePanes.length === 2 && !narrow && !focus && (
+              <div
+                className="workspace-divider"
+                role="separator"
+                tabIndex={0}
+                aria-label="Resize panes"
+                aria-orientation={layout.orientation === "horizontal" ? "vertical" : "horizontal"}
+                aria-valuemin={25}
+                aria-valuemax={75}
+                aria-valuenow={Math.round(layout.ratio)}
+                onPointerDown={resize}
+                onDoubleClick={() => setLayout((s) => ({ ...s, ratio: 50 }))}
+                onKeyDown={(e) => {
+                  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(e.key)) {
+                    e.preventDefault();
+                    setLayout((s) => ({
+                      ...s,
+                      ratio:
+                        e.key === "Home"
+                          ? 50
+                          : Math.min(
+                              75,
+                              Math.max(
+                                25,
+                                s.ratio + (["ArrowLeft", "ArrowUp"].includes(e.key) ? -5 : 5),
+                              ),
+                            ),
+                    }));
+                  }
+                }}
+              >
+                <span />
+              </div>
+            )}
+            {retained
+              .filter(
+                (r) =>
+                  r.kind !== "note" ||
+                  !retained.some(
+                    (other) =>
+                      other.kind === "note" && other.id !== r.id && other.noteId === r.noteId,
+                  ),
+              )
+              .map((resource) => {
+                const containing = visiblePanes.filter(
+                  (p) => layout.panes[p].active === resource.id,
+                );
+                const pane = containing.includes(layout.activePane)
+                  ? layout.activePane
+                  : containing[0];
+                const visible = !!pane;
+                const resourcePane =
+                  pane || (layout.panes.right.tabs.includes(resource.id) ? "right" : "left");
+                // One live editing instance per identity. A second visible view is a read-only mirror below.
+                const embedded: EmbeddedWorkspace = {
+                  sidebarHost,
+                  sidebarOpen,
+                  onSidebarChange: setSidebarOpen,
+                  noteId: resource.kind === "note" ? resource.noteId : undefined,
+                  active: visible && pane === layout.activePane,
+                  headerHost,
+                  onOpen: (note) => openNote(note, resourcePane),
+                  onChange: updateNote,
+                  externalNote:
+                    resource.kind === "note"
+                      ? notes.find((n) => n.id === resource.noteId)
+                      : undefined,
+                  onRemoved: (id) => {
+                    const resourceId = `note:${id}`;
+                    setLayout((state) => {
+                      let next = state;
+                      for (const p of paneIds) next = closeTabs(next, p, [resourceId]);
+                      return {
+                        ...next,
+                        resources: next.resources.filter((r) => r.id !== resourceId),
+                        noteLayouts: Object.fromEntries(
+                          Object.entries(next.noteLayouts || {})
+                            .filter(([key]) => key !== resourceId)
+                            .map(([key, saved]) => [
+                              key,
+                              {
+                                ...saved,
+                                panes: Object.fromEntries(
+                                  paneIds.map((p) => {
+                                    const tabs = saved.panes[p].tabs.filter(
+                                      (tab) => tab !== resourceId,
+                                    );
+                                    return [
+                                      p,
+                                      {
+                                        tabs,
+                                        active:
+                                          saved.panes[p].active === resourceId
+                                            ? tabs[0] || null
+                                            : saved.panes[p].active,
+                                      },
+                                    ];
+                                  }),
+                                ) as Layout["panes"],
+                              },
+                            ]),
+                        ),
+                      };
+                    });
+                    setRetained((old) => old.filter((r) => r.id !== resourceId));
+                    setNotes((old) => old.filter((n) => n.id !== id));
+                  },
+                  onLibrary: () =>
+                    open({ id: "library", kind: "library", title: "Library" }, resourcePane),
+                  onCreate: (folder) => void create(resourcePane, folder),
+                  onSpace: openSpace,
+                  onFocus: () => setFocus((v) => !v),
+                  onDragNote: startNoteDrag,
+                };
+                return (
+                  <div
+                    key={resource.id}
+                    role="tabpanel"
+                    data-active={visible && pane === layout.activePane}
+                    id={`panel-${pane || "closed"}-${resource.id}`}
+                    aria-labelledby={pane ? `tab-${pane}-${resource.id}` : undefined}
+                    className={`workspace-resource pane-${pane || "left"}`}
+                    style={paneStyle(pane)}
+                    hidden={!visible}
+                    onPointerDownCapture={() => {
+                      if (pane && pane !== layout.activePane)
+                        setLayout((s) => ({ ...s, activePane: pane }));
+                    }}
                   >
-                    {resource.kind === "note" || resource.kind === "library" ? (
-                      <Editor workspace={embedded} />
-                    ) : resource.kind === "code" ? (
-                      <CodeLab
-                        ownerId={owner}
-                        sidebarHost={sidebarHost}
-                        dark={dark}
-                        active={visible && pane === layout.activePane}
-                      />
-                    ) : resource.kind === "cards" ? (
-                      <Flashcards
-                        ownerId={owner}
-                        sidebarHost={sidebarHost}
-                        active={visible && pane === layout.activePane}
-                      />
-                    ) : (
-                      <div className="lemma-app workspace-file-layout">
-                        <FileView
-                          resource={resource as Extract<Resource, { kind: "attachment" }>}
-                          owner={owner}
-                          cached={files[resource.id]}
+                    <Suspense
+                      fallback={
+                        <p className="app-status" role="status">
+                          Loading…
+                        </p>
+                      }
+                    >
+                      {resource.kind === "note" || resource.kind === "library" ? (
+                        <Editor workspace={embedded} />
+                      ) : resource.kind === "code" ? (
+                        <CodeLab
+                          ownerId={owner}
+                          sidebarHost={sidebarHost}
+                          dark={dark}
+                          active={visible && pane === layout.activePane}
                         />
-                      </div>
-                    )}
-                  </Suspense>
-                </div>
-              );
-            })}
-          {visiblePanes.map((pane) => {
-            const id = layout.panes[pane].active;
-            const same = visiblePanes.filter((p) => layout.panes[p].active === id);
-            const live = same.includes(layout.activePane) ? layout.activePane : same[0];
-            const both = id && same.length > 1;
-            const resource = layout.resources.find((r) => r.id === id);
-            if (both && pane !== live && resource)
-              return (
-                <div
-                  key={`mirror-${pane}`}
-                  className={`workspace-resource workspace-mirror pane-${pane}`}
-                  style={paneStyle(pane)}
-                  onPointerDownCapture={() => setLayout((s) => ({ ...s, activePane: pane }))}
-                >
-                  <div className="workspace-mirror-body">
-                    {resource.kind === "note" ? (
-                      <>
-                        <div className="workspace-mirror-label">
-                          Live read-only view · Edit in the other pane
+                      ) : resource.kind === "cards" ? (
+                        <Flashcards
+                          ownerId={owner}
+                          sidebarHost={sidebarHost}
+                          active={visible && pane === layout.activePane}
+                        />
+                      ) : (
+                        <div className="lemma-app workspace-file-layout">
+                          <FileView
+                            resource={resource as Extract<Resource, { kind: "attachment" }>}
+                            owner={owner}
+                            cached={files[resource.id]}
+                          />
                         </div>
-                        <ReferencePane
-                          notes={notes}
-                          selected={resource.noteId}
-                          attachment={null}
-                          onSelect={() => {}}
-                          onAttachment={() => {}}
-                          onClose={() => {}}
-                          side="right"
-                          onSide={() => {}}
-                        />
-                      </>
-                    ) : (
-                      <div className="workspace-empty">
-                        <p>This tool is already open in the other pane.</p>
-                        <button
-                          onClick={() => setLayout((s) => ({ ...s, activePane: opposite(pane) }))}
-                        >
-                          Go to active view
-                        </button>
-                      </div>
-                    )}
+                      )}
+                    </Suspense>
                   </div>
-                </div>
-              );
-            if (!id)
-              return (
-                <div
-                  key={`empty-${pane}`}
-                  className={`workspace-resource pane-${pane}`}
-                  style={paneStyle(pane)}
-                >
-                  <div className="lemma-app workspace-file-layout">
-                    <div className="workspace-empty workspace-mirror-body">
-                      <Columns2 size={28} />
-                      <h2>Your space to study</h2>
-                      <p>Drop a tab here or open a note, PDF or study tool.</p>
-                      {menu(pane)}
+                );
+              })}
+            {visiblePanes.map((pane) => {
+              const id = layout.panes[pane].active;
+              const same = visiblePanes.filter((p) => layout.panes[p].active === id);
+              const live = same.includes(layout.activePane) ? layout.activePane : same[0];
+              const both = id && same.length > 1;
+              const resource = layout.resources.find((r) => r.id === id);
+              if (both && pane !== live && resource)
+                return (
+                  <div
+                    key={`mirror-${pane}`}
+                    className={`workspace-resource workspace-mirror pane-${pane}`}
+                    style={paneStyle(pane)}
+                    onPointerDownCapture={() => setLayout((s) => ({ ...s, activePane: pane }))}
+                  >
+                    <div className="workspace-mirror-body">
+                      {resource.kind === "note" ? (
+                        <>
+                          <div className="workspace-mirror-label">
+                            Live read-only view · Edit in the other pane
+                          </div>
+                          <ReferencePane
+                            notes={notes}
+                            selected={resource.noteId}
+                            attachment={null}
+                            onSelect={() => {}}
+                            onAttachment={() => {}}
+                            onClose={() => {}}
+                            side="right"
+                            onSide={() => {}}
+                          />
+                        </>
+                      ) : (
+                        <div className="workspace-empty">
+                          <p>This tool is already open in the other pane.</p>
+                          <button
+                            onClick={() => setLayout((s) => ({ ...s, activePane: opposite(pane) }))}
+                          >
+                            Go to active view
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
-                </div>
-              );
-            return null;
-          })}
-          {visiblePanes.map((pane) => (
-            <div
-              key={`drop-${pane}`}
-              className={`workspace-drop-layer pane-${pane}`}
-              style={paneStyle(pane)}
-            >
-              {["left", "right", "top", "bottom", "center"].map((edge) => (
-                <div
-                  key={edge}
-                  className={`workspace-drop-zone zone-${edge} ${drop?.pane === pane && drop.edge === edge ? "is-over" : ""}`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDrop({ pane, edge });
-                  }}
-                  onDrop={(e) => receive(e, pane, edge)}
-                >
-                  {edge === "center" ? "Open here" : `Split ${edge}`}
-                </div>
-              ))}
-            </div>
-          ))}
+                );
+              if (!id)
+                return (
+                  <div
+                    key={`empty-${pane}`}
+                    className={`workspace-resource pane-${pane}`}
+                    style={paneStyle(pane)}
+                  >
+                    <div className="lemma-app workspace-file-layout">
+                      <div className="workspace-empty workspace-mirror-body">
+                        <Columns2 size={28} />
+                        <h2>Your space to study</h2>
+                        <p>Drop a tab here or open a note, PDF or study tool.</p>
+                        {menu(pane)}
+                      </div>
+                    </div>
+                  </div>
+                );
+              return null;
+            })}
+            {visiblePanes.map((pane) => (
+              <div
+                key={`drop-${pane}`}
+                className={`workspace-drop-layer pane-${pane}`}
+                style={paneStyle(pane)}
+              >
+                {["left", "right", "top", "bottom", "center"].map((edge) => (
+                  <div
+                    key={edge}
+                    className={`workspace-drop-zone zone-${edge} ${drop?.pane === pane && drop.edge === edge ? "is-over" : ""}`}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDrop({ pane, edge });
+                    }}
+                    onDrop={(e) => receive(e, pane, edge)}
+                  >
+                    {edge === "center" ? "Open here" : `Split ${edge}`}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
       <input

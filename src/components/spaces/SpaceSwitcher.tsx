@@ -8,14 +8,23 @@ const spaces: { id: Space; label: string; icon: typeof FileText; key: string }[]
   { id: "cards", label: "Flashcards", icon: Layers, key: "3" },
 ];
 
-export function SpaceSwitcher({ value, onChange }: { value: Space; onChange: (s: Space) => void }) {
+export function SpaceSwitcher({
+  value,
+  onChange,
+  orientation = "horizontal",
+}: {
+  value: Space;
+  onChange: (s: Space) => void;
+  orientation?: "horizontal" | "vertical";
+}) {
   return (
     <Tabs
       value={value}
+      orientation={orientation}
       onValueChange={(v) => {
         if (v === "notes" || v === "code" || v === "cards") onChange(v);
       }}
-      className="space-navigation"
+      className={`space-navigation ${orientation === "vertical" ? "is-rail" : ""}`}
     >
       <TabsList className="space-switcher" aria-label="Spaces">
         {spaces.map(({ id, label, icon: Icon, key }) => (
