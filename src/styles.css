@@ -12640,8 +12640,13 @@ body > div > .app-status,
     --overlay: rgb(0 0 0 / 0.6);
   }
 
-  /* Keyboard focus is the one blue signal. */
-  html body .lemma-app :is(button, a, [role="tab"], [tabindex]):focus-visible,
+  /* Keyboard focus is the one blue signal. Editable text surfaces (the note
+     editor is a tabindexed contenteditable) always match :focus-visible, so
+     they are excluded: the caret already shows where typing goes. */
+  html
+    body
+    .lemma-app
+    :is(button, a, [role="tab"], [tabindex]):not([contenteditable="true"]):focus-visible,
   html body .workspace-divider:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;

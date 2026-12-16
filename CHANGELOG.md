@@ -4,6 +4,44 @@ One dated section per commit, newest first. Changes belonging to the same commit
 
 The older per-file entries below were consolidated by their actual commits. Their detailed evidence and historical limitations are retained. Git history remains the source of the exact diff.
 
+<a id="editor-focus-ring-and-claude-guide"></a>
+
+## 2026-12-16 — Remove the blue editor focus box and add a Claude Code guide
+
+### Editor focus ring
+
+**Before:** the Neutral desk palette's keyboard-focus rule matched every `[tabindex]` element. The note editor is a tabindexed `contenteditable`, and editable text always matches `:focus-visible`, so a 2px blue box framed the whole document while typing.
+
+**After:** the rule now has `:not([contenteditable="true"])`, so editable text surfaces never get the blue ring. The caret already shows where typing goes. Buttons, links, tabs, other focusable elements and the pane divider still show the blue ring on keyboard focus.
+
+### Claude Code guide
+
+Adds a root `CLAUDE.md` with:
+
+- the verified commands;
+- a folder map;
+- where new feature UI, UI-free logic, shared primitives, integrations, styling and SQL belong;
+- file-size notes on the known oversized legacy files (`Editor.tsx`, `Workspace.tsx`, `styles.css`);
+- a pointer to `AGENTS.md`, which stays the binding rule set.
+
+### Compatibility, verification and rollback
+
+This is one CSS selector change plus documentation. It changes no routes, persisted formats, preferences, dependencies, SQL or printable geometry (the rule is inside `@media screen`).
+
+Verification:
+
+- `npm run typecheck` passed.
+- `npm run test -- --reporter=dot` passed **107 tests / 27 files**.
+- `npm run check:unused` passed (122 modules / 34 entrypoints).
+- `npm run build` passed.
+- Browser check in the local workspace harness, with stubbed Supabase and synthetic notes, at 800×600 in light mode:
+  - With the caret in the note editor, the editor still matches `:focus-visible` but its computed outline is `none`.
+  - Workspace buttons still match the blue focus rule.
+
+Not verified: dark mode, mobile widths, live auth/cloud save, and deployment.
+
+Roll back with a normal revert commit; no data migration is needed.
+
 <a id="neutral-desk-and-workspace-rail"></a>
 
 ## 2026-11-28 — Neutral desk palette and workspace rail
