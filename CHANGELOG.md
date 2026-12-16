@@ -4,6 +4,54 @@ One dated section per commit, newest first. Changes belonging to the same commit
 
 The older per-file entries below were consolidated by their actual commits. Their detailed evidence and historical limitations are retained. Git history remains the source of the exact diff.
 
+<a id="single-navigation-column-full-height-panes"></a>
+
+## 2026-12-16 — One navigation column and full-height panes
+
+### Navigation
+
+**Before:** the 56px rail (L mark, Library, sidebar toggle, Notes / Code Lab / Flashcards) sat beside the open sidebar. That made two navigation columns on the same background, with two logos (the L mark and "λ lemma"), and Library duplicated close to All notes.
+
+**After:** only one column is on screen at a time.
+
+- **Sidebar open:** the rail isn't rendered. A top bar in the sidebar holds the space icons on the left and Library plus the sidebar toggle on the right. The sidebar's own "λ lemma" brand row is hidden, because the bar's Library button does the same job.
+- **Sidebar collapsed:** the slim rail returns with the same controls.
+- **Phones (≤680px):** unchanged. The bottom bar stays, and the sidebar opens as an overlay without the top bar.
+
+The controls live in a new shared `WorkspaceNav` component, used by both the rail and the bar. They keep their accessible names ("Library", "Sidebar" with `aria-pressed`, the "Spaces" tablist), so keyboard and screen-reader behaviour is unchanged.
+
+### Full-height panes
+
+**Before:** a 48px global header spanned the window. For Library, Code Lab and Flashcards it held only a Focus button; for notes it held the breadcrumb and the note actions.
+
+**After:** the global header is gone, so the sidebar and pane cards start at the top of the window.
+
+- The active pane's tab bar now carries the note actions next to the split button: Edit mode, focus, the save dot, Share and ⋯.
+- For other resources the tab bar shows an icon-only Focus button (⌘/Ctrl Shift F still works).
+- The breadcrumb is hidden there because the tab already shows the title; Rename stays in the ⋯ menu.
+- In a split, the tools follow the active pane.
+
+### Compatibility, verification and rollback
+
+No routes, persisted note/layout/preferences formats, storage keys, dependencies or SQL changed. All new CSS is screen-only, so printable geometry is untouched.
+
+Verification:
+
+- `npm run typecheck` passed.
+- `npm run test -- --reporter=dot` passed **107 tests / 27 files**.
+- `npm run check:unused` passed (123 modules / 34 entrypoints).
+- `npm run build` passed.
+- ESLint on `Workspace.tsx` and `WorkspaceNav.tsx` reported no problems.
+
+Browser checks used the local workspace harness with stubbed Supabase and synthetic notes:
+
+- **Desktop (800×600):** a note, Library, Code Lab and Flashcards with the sidebar open and collapsed; dark mode on Flashcards; a right split, where the tools followed the active pane.
+- **Phone (375×812):** the bottom bar, note actions in the tab bar, and no horizontal overflow.
+
+Not verified: wide-screen layouts, vertical and four-pane splits, live auth/cloud save, screen readers, physical touch devices, print and deployment.
+
+Roll back with a normal revert commit; no data migration is needed.
+
 <a id="editor-focus-ring-and-claude-guide"></a>
 
 ## 2026-12-16 — Remove the blue editor focus box and add a Claude Code guide

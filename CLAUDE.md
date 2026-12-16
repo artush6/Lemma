@@ -28,7 +28,7 @@ src/
   routes/               TanStack routes (__root, index); routeTree.gen.ts is generated
   components/
     editor/             TipTap note editor, its nodes, menus, export, document model
-    workspace/          Workspace shell: rail, header, tabs, split panes, sidebars
+    workspace/          Workspace shell: nav rail/sidebar bar, tabs, split panes, sidebars
     spaces/             Code Lab, Flashcards, space switcher, space store
     auth/               Sign-in screen
     ui/                 Shared shadcn-style primitives (button, dialog, select…)

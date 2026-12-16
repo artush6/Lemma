@@ -17,20 +17,19 @@ import {
   FileText,
   Code2,
   Layers,
-  Home,
   FolderOpen,
   FileUp,
   Columns2,
   Focus,
   ArrowLeftRight,
-  PanelLeft,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { newNote, repository, type Note, type Folder } from "@/lib/notes";
 import { draftStorage } from "@/lib/draftStorage";
 import AuthScreen from "@/components/auth/AuthScreen";
 import Editor from "../editor/Editor";
-import { SpaceSwitcher, type Space } from "../spaces/SpaceSwitcher";
+import { type Space } from "../spaces/SpaceSwitcher";
+import { WorkspaceNav } from "./WorkspaceNav";
 import {
   AttachmentPreview,
   attachmentAccept,
@@ -253,6 +252,7 @@ export function StudyWorkspace({ owner }: { owner: string }) {
   }, []);
   const [dark, setDark] = useState(document.documentElement.classList.contains("dark"));
   const [narrow, setNarrow] = useState(window.innerWidth < 900);
+  const [phone, setPhone] = useState(() => window.innerWidth <= 680);
   const [picker, setPicker] = useState<{ pane: PaneId; type: "all" } | null>(null);
   const [query, setQuery] = useState("");
   const [layoutMenuPane, setLayoutMenuPane] = useState<PaneId | null>(null);
@@ -371,12 +371,18 @@ export function StudyWorkspace({ owner }: { owner: string }) {
     );
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const media = window.matchMedia("(max-width: 899px)");
-    const resize = () => setNarrow(media.matches);
+    const phoneMedia = window.matchMedia("(max-width: 680px)");
+    const resize = () => {
+      setNarrow(media.matches);
+      setPhone(phoneMedia.matches);
+    };
     media.addEventListener("change", resize);
+    phoneMedia.addEventListener("change", resize);
     return () => {
       alive = false;
       observer.disconnect();
       media.removeEventListener("change", resize);
+      phoneMedia.removeEventListener("change", resize);
     };
   }, []);
   useEffect(() => {
@@ -792,52 +798,30 @@ export function StudyWorkspace({ owner }: { owner: string }) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+  const library = () => open({ id: "library", kind: "library", title: "Library" });
+  const nav = {
+    space,
+    sidebarOpen,
+    onSpace: openSpace,
+    onLibrary: library,
+    onSidebar: () => setSidebarOpen(!sidebarOpen),
+  };
+  const headerPane = visiblePanes.includes(layout.activePane) ? layout.activePane : visiblePanes[0];
   return (
     <div
       className={`study-workspace lemma-app ${dark ? "dark" : ""} ${focus ? "workspace-focus" : ""}`}
     >
-      <nav className="workspace-rail" aria-label="Workspace" hidden={focus}>
+      <nav
+        className="workspace-rail"
+        aria-label="Workspace"
+        hidden={focus || (sidebarOpen && !phone)}
+      >
         <span className="workspace-rail-mark" aria-hidden="true">
           L
         </span>
-        <div className="workspace-header-tools">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Library"
-            aria-label="Library"
-            onClick={() => open({ id: "library", kind: "library", title: "Library" })}
-          >
-            <Home size={18} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-            aria-label="Sidebar"
-            aria-pressed={sidebarOpen}
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-          >
-            <PanelLeft size={18} />
-          </Button>
-        </div>
-        <SpaceSwitcher value={space} onChange={openSpace} orientation="vertical" />
+        <WorkspaceNav orientation="vertical" {...nav} />
       </nav>
       <div className="workspace-main">
-        <header className="workspace-header" hidden={focus}>
-          <div ref={setHeaderHost} className="workspace-editor-header" />
-          {activeResource?.kind !== "note" && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="workspace-tool-focus"
-              onClick={() => setFocus(true)}
-              title="Focus · ⌘/Ctrl Shift F"
-            >
-              <Focus size={16} /> Focus
-            </Button>
-          )}
-        </header>
         {focus && (
           <button className="workspace-exit-focus" onClick={() => setFocus(false)}>
             Restore workspace <kbd>Esc</kbd>
@@ -881,6 +865,11 @@ export function StudyWorkspace({ owner }: { owner: string }) {
             style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}
             hidden={!sidebarOpen || focus}
           >
+            {!phone && (
+              <div className="workspace-sidebar-bar">
+                <WorkspaceNav orientation="horizontal" {...nav} />
+              </div>
+            )}
             {activeResource?.kind !== "note" && activeResource?.kind !== "library" && (
               <SidebarPreferences />
             )}
@@ -892,7 +881,7 @@ export function StudyWorkspace({ owner }: { owner: string }) {
                   notes={notes}
                   folders={folders}
                   onOpen={(note) => openNote(note, layout.activePane)}
-                  onLibrary={() => open({ id: "library", kind: "library", title: "Library" })}
+                  onLibrary={library}
                   onCreate={() => void create(layout.activePane)}
                 />
               )}
@@ -1053,6 +1042,23 @@ export function StudyWorkspace({ owner }: { owner: string }) {
                   })}
                   {menu(pane)}
                 </div>
+                {pane === headerPane && (
+                  <div className="workspace-pane-tools">
+                    <div ref={setHeaderHost} className="workspace-editor-header" />
+                    {activeResource?.kind !== "note" && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="workspace-tool-focus"
+                        aria-label="Focus"
+                        title="Focus · ⌘/Ctrl Shift F"
+                        onClick={() => setFocus(true)}
+                      >
+                        <Focus size={16} />
+                      </Button>
+                    )}
+                  </div>
+                )}
                 {layoutMenu(pane)}
               </section>
             ))}

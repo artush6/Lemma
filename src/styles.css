@@ -12887,6 +12887,162 @@ body > div > .app-status,
     font-weight: 500;
   }
 
+  /* One navigation column: while the sidebar is open its top bar carries the
+     spaces, Library and sidebar toggle, and the rail is not rendered. */
+  html body .study-workspace .workspace-sidebar {
+    display: flex;
+    flex-direction: column;
+    background: var(--desk);
+  }
+  html body .study-workspace .workspace-sidebar[hidden] {
+    display: none;
+  }
+  html body .study-workspace .workspace-sidebar > :is(.sidebar, .space-rail) {
+    order: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+  .workspace-sidebar-bar {
+    order: 0;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 12px 8px;
+  }
+  html body .study-workspace .workspace-sidebar-bar > .space-navigation {
+    position: static;
+    inset: auto;
+    transform: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: auto;
+    z-index: auto;
+  }
+  html body .study-workspace .workspace-sidebar-bar .space-switcher {
+    position: static;
+    transform: none;
+    display: flex;
+    gap: 2px;
+    height: auto;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  html body .study-workspace .workspace-sidebar-bar .workspace-header-tools {
+    display: flex;
+    gap: 2px;
+  }
+  html
+    body
+    .study-workspace
+    .workspace-sidebar-bar
+    :is(.workspace-header-tools > button, .space-switcher button) {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0;
+    border-radius: 8px;
+    color: var(--muted);
+    background: transparent;
+    box-shadow: none;
+    justify-content: center;
+  }
+  html
+    body
+    .study-workspace
+    .workspace-sidebar-bar
+    :is(.workspace-header-tools > button, .space-switcher button):hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  html
+    body
+    .study-workspace
+    .workspace-sidebar-bar
+    .space-switcher
+    button:is(.is-active, [data-state="active"]) {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  html body .study-workspace .workspace-sidebar-bar .space-switcher button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  html body .study-workspace .workspace-sidebar-bar svg {
+    width: 17px;
+    height: 17px;
+  }
+  /* The bar's Library button replaces the sidebar's own brand row. */
+  html body .study-workspace .workspace-sidebar .sidebar > .brand {
+    display: none !important;
+  }
+
+  /* No global header: panes and the sidebar run the full window height, and
+     the active pane's tab bar carries the note actions or the Focus button. */
+  html body .study-workspace .workspace-grid {
+    padding-top: 8px;
+  }
+  .workspace-pane-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding-left: 4px;
+  }
+  html body .study-workspace .workspace-pane-tools .workspace-editor-header {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  html body .study-workspace .workspace-pane-tools .workspace-note-breadcrumb {
+    display: none;
+  }
+  html body .study-workspace .workspace-pane-tools .workspace-note-actions {
+    position: static;
+    height: auto;
+    gap: 2px;
+  }
+  html body .study-workspace .workspace-pane-tools .workspace-note-actions > button,
+  html body .study-workspace .workspace-pane-tools .workspace-tool-focus {
+    height: 30px;
+    min-width: 30px;
+    margin: 0;
+    border-radius: 8px;
+    color: var(--muted);
+  }
+  html body .study-workspace .workspace-pane-tools .workspace-tool-focus {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+  html body .study-workspace .workspace-pane-tools .workspace-control-label {
+    display: none;
+  }
+  html
+    body
+    .study-workspace
+    .workspace-pane-tools
+    .workspace-note-actions
+    > :is(button:hover, button[aria-expanded="true"]),
+  html body .study-workspace .workspace-pane-tools .workspace-tool-focus:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
   /* Phones: the rail becomes a bottom bar. */
   @media (max-width: 680px) {
     html body .study-workspace.lemma-app {
